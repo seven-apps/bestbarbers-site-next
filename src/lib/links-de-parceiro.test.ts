@@ -10,7 +10,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import * as moduloLinks from "./links-de-parceiro.ts";
 import * as moduloUtm from "../hooks/useUtmParams.ts";
 const { PAGINAS_DO_PARCEIRO, PARCEIROS_DO_LINK, redirecionamentosDeParceiro } =
@@ -44,6 +44,11 @@ test("toda página da lista existe em src/app", () => {
 
 test("o curto é único, em minúsculas e não colide com rota do site", () => {
   const rotas = new Set(readdirSync(APP, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name));
+  // Os outros redirecionamentos do next.config.ts (/bio, /quero, /precos…) também ocupam o primeiro nível.
+  const config = readFileSync(new URL("../../next.config.ts", import.meta.url), "utf8");
+  for (const m of config.matchAll(/source:\s*"\/([a-z0-9-]+)"/g)) rotas.add(m[1]!);
+  const publico = new URL("../../public/", import.meta.url);
+  if (existsSync(publico)) for (const nome of readdirSync(publico)) rotas.add(nome);
   const vistos = new Set<string>();
   for (const p of PARCEIROS_DO_LINK) {
     assert.match(p.curto, /^[a-z0-9]+(-[a-z0-9]+)*$/, `curto inválido: ${p.curto}`);

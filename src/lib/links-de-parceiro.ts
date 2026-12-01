@@ -55,9 +55,44 @@ export const PARCEIROS_DO_LINK: readonly ParceiroDoLink[] = [
   // /welker (31/Out/26) e /caravelli (11/Nov/26) já circulavam apontando para a /parceiros: o destino não muda.
   { curto: "welker", source: "welker", originId: 120004199, nome: "Welker Mantalof (Welker Barbershop)", padrao: "parceiros" },
   { curto: "caravelli", source: "gustavo-caravelli", originId: 120004237, nome: "Gustavo Caravelli (Barbearia Premium)", padrao: "parceiros" },
-  // Pedido da Ellen (01/Dez/26): divulgar a Consultoria Grátis.
+  // Pedido da Hellen (01/Dez/26): divulgar a Consultoria Grátis.
   { curto: "kaique", source: "kaique-alves", originId: 120001128, nome: "Kaique Alves", padrao: "consultoria" },
   { curto: "vittor", source: "vittor-pallace", originId: 120004061, nome: "Vittor Manoel (Pallace Barbearia)", padrao: "consultoria" },
+  // Os demais parceiros do gerador do OS (01/Dez/26, lista para a Hellen): o curto é o slug do OS, que já é único.
+  // Fora: as origens de evento de quem já tem a principal (gilberto-barber-pro, james-imersao).
+  { curto: "araujo-salviano", source: "araujo-salviano", originId: 120001037, nome: "Araújo Salviano", padrao: "consultoria" },
+  { curto: "billy", source: "billy", originId: 120001376, nome: "Billy Tribos", padrao: "consultoria" },
+  { curto: "bruno-estevao", source: "bruno-estevao", originId: 120001038, nome: "Bruno Estêvão", padrao: "consultoria" },
+  { curto: "clube-do-sam", source: "clube-do-sam", originId: 40210171, nome: "Samuel (Clube do Sam)", padrao: "consultoria" },
+  { curto: "david-champs", source: "david-champs", originId: 120001224, nome: "David Champs", padrao: "consultoria" },
+  { curto: "edson-lapa", source: "edson-lapa", originId: 120000870, nome: "Edson Lapa (Club Barbearia)", padrao: "consultoria" },
+  { curto: "gabriel-gordovisk", source: "gabriel-gordovisk", originId: 120000841, nome: "Gabriel Gordovisk", padrao: "consultoria" },
+  { curto: "gabriel-reis", source: "gabriel-reis", originId: 120003825, nome: "Gabriel Reis (Reis Barbearia)", padrao: "consultoria" },
+  { curto: "gilberto", source: "gilberto", originId: 120001428, nome: "Gilberto", padrao: "consultoria" },
+  { curto: "gladstone", source: "gladstone", originId: 120001225, nome: "Gladstone", padrao: "consultoria" },
+  { curto: "henrique-daniels", source: "henrique-daniels", originId: 120000378, nome: "Henrique Daniels", padrao: "consultoria" },
+  { curto: "henrique-santos", source: "henrique-santos", originId: 120004148, nome: "Henrique Santos (STB Barbearia)", padrao: "consultoria" },
+  { curto: "igor-bezerra", source: "igor-bezerra", originId: 120001060, nome: "Igor Bezerra", padrao: "consultoria" },
+  { curto: "infoss", source: "infoss", originId: 40215699, nome: "Infoss", padrao: "consultoria" },
+  { curto: "isaac-arts", source: "isaac-arts", originId: 120000462, nome: "Isaac Arts", padrao: "consultoria" },
+  { curto: "james", source: "james", originId: 40212359, nome: "James", padrao: "consultoria" },
+  { curto: "jefferson-aux", source: "jefferson-aux", originId: 120004060, nome: "Jefferson Xavier (AUX Barbearia)", padrao: "consultoria" },
+  { curto: "joao-contador", source: "joao-contador", originId: 40210187, nome: "João Souza (Contador)", padrao: "consultoria" },
+  { curto: "joao-seletto", source: "joao-seletto", originId: 40214765, nome: "João Seletto", padrao: "consultoria" },
+  { curto: "jorgin", source: "jorgin", originId: 120001454, nome: "Jorgin", padrao: "consultoria" },
+  { curto: "kaleo", source: "kaleo", originId: 120000944, nome: "Kaleo", padrao: "consultoria" },
+  { curto: "lucas-start", source: "lucas-start", originId: 120004062, nome: "Lucas Alexandre (Start Barbearia)", padrao: "consultoria" },
+  { curto: "matheus-contador", source: "matheus-contador", originId: 120000463, nome: "Matheus (Contador)", padrao: "consultoria" },
+  { curto: "matheus-dezembro", source: "matheus-dezembro", originId: 40213475, nome: "Matheus (dezembro)", padrao: "consultoria" },
+  { curto: "maurilio-sr-bigode", source: "maurilio-sr-bigode", originId: 120000869, nome: "Maurilio (Sr. Bigode)", padrao: "consultoria" },
+  { curto: "mauro-elegance", source: "mauro-elegance", originId: 120003786, nome: "Mauro (Elegance Barbearia)", padrao: "consultoria" },
+  { curto: "octos", source: "octos", originId: 40214626, nome: "Pedro Octos", padrao: "consultoria" },
+  { curto: "ottoni", source: "ottoni", originId: 120003647, nome: "Ottoni", padrao: "consultoria" },
+  { curto: "rafael-guapo", source: "rafael-guapo", originId: 120003783, nome: "Rafael Guapo", padrao: "consultoria" },
+  { curto: "rayslander", source: "rayslander", originId: 40213234, nome: "Rayslander", padrao: "consultoria" },
+  { curto: "robson-contador", source: "robson-contador", originId: 40211158, nome: "Robson Rafael (Contador)", padrao: "consultoria" },
+  { curto: "santiago", source: "santiago", originId: 120000842, nome: "Santiago", padrao: "consultoria" },
+  { curto: "thais-dantunes", source: "thais-dantunes", originId: 40215957, nome: "Thais D'Antunes", padrao: "consultoria" },
 ];
 
 /** encodeURIComponent deixa ( ) ' ! * crus; no destino do redirect os parênteses viram padrão de rota, e o WhatsApp corta o link neles. */
