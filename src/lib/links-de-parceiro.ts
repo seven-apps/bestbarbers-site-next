@@ -55,6 +55,10 @@ export const PARCEIROS_DO_LINK: readonly ParceiroDoLink[] = [
   // /welker (31/Out/26) e /caravelli (11/Nov/26) já circulavam apontando para a /parceiros: o destino não muda.
   { curto: "welker", source: "welker", originId: 120004199, nome: "Welker Mantalof (Welker Barbershop)", padrao: "parceiros" },
   { curto: "caravelli", source: "gustavo-caravelli", originId: 120004237, nome: "Gustavo Caravelli (Barbearia Premium)", padrao: "parceiros" },
+  // Canal, não parceiro (pedido da Hellen, 01/Dez/26): post e story do Instagram orgânico. Origem 40210374
+  // "Instagram - Orgânico" no Ploomes. O source NÃO pode ser "instagram" nem "ig": são apelidos do anúncio Meta
+  // (META_SOURCE_ALIASES em useUtmParams.ts); o `?origin=` vence mesmo assim, mas o source fica sem ambiguidade.
+  { curto: "instagram-organico", source: "instagram-organico", originId: 40210374, nome: "Instagram - Orgânico", padrao: "consultoria" },
   // Pedido da Hellen (01/Dez/26): divulgar a Consultoria Grátis.
   { curto: "kaique", source: "kaique-alves", originId: 120001128, nome: "Kaique Alves", padrao: "consultoria" },
   { curto: "vittor", source: "vittor-pallace", originId: 120004061, nome: "Vittor Manoel (Pallace Barbearia)", padrao: "consultoria" },
