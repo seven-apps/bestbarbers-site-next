@@ -47,6 +47,10 @@ const nextConfig: NextConfig = {
       { source: "/welker", destination: "/parceiros?source=welker&origin=120004199&odesc=Welker%20Mantalof%20%28Welker%20Barbershop%29", permanent: false },
       // Link curto do parceiro Gustavo Caravelli (André, 11/Nov/26): foto no herói (source) + origem 120004237 no Ploomes.
       { source: "/caravelli", destination: "/parceiros?source=gustavo-caravelli&origin=120004237&odesc=Gustavo%20Caravelli%20%28Barbearia%20Premium%29", permanent: false },
+      // Links curtos da Consultoria Grátis por parceiro (pedido da Ellen, 01/Dez/26): o card nasce na Qualificação com a
+      // origem do parceiro no Ploomes; o `?origin=` vence o fbclid que o Instagram cola (resolverOrigem).
+      { source: "/kaique", destination: "/consultoria?source=kaique-alves&origin=120001128&odesc=Kaique%20Alves", permanent: false },
+      { source: "/vittor", destination: "/consultoria?source=vittor-pallace&origin=120004061&odesc=Vittor%20Manoel%20%28Pallace%20Barbearia%29", permanent: false },
     ];
   },
   async rewrites() {
