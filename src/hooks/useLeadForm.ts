@@ -27,6 +27,8 @@ import { MSG_EQUIPE, MSG_QUANDO } from '@/lib/qualificacao';
 import { portaDoLead } from '@/lib/tracking/porta';
 import { varianteVista } from '@/lib/ab-clube';
 import { abPaginaDaJanela } from '@/lib/ab-pagina';
+import { corpoDaReserva, desfechoDaFalha } from '@/lib/lead-reserva';
+import type { LeadAttribution } from '@/lib/lead-attribution';
 
 export type { CadastroConcluido } from '@/lib/cadastro-concluido';
 
@@ -250,6 +252,12 @@ export const useLeadForm = (options: UseLeadFormOptions = {}) => {
     setIsSubmitting(true);
     setSubmitError(null);
 
+    // RESERVA DO LEAD (dez/2026, src/lib/lead-reserva.ts): o `catch` precisa saber se o lead já
+    // chegou ao CRM e com que id de evento e nota ele saiu, para não perder quem o Ploomes recusar.
+    let cadastroNoCrm = false;
+    let leadEventIdDaReserva: string | undefined;
+    let notaDaReserva: number | null = null;
+
     try {
       // 1. Coleta de todos os campos e parâmetros
       const utmParams = getUtmParams();
@@ -259,6 +267,7 @@ export const useLeadForm = (options: UseLeadFormOptions = {}) => {
       // esta mesma string (com os sufixos '-q', '-q60', '-eq'), então o par de dedup
       // continua casado, e o card passa a dizer qual formulário a pessoa preencheu.
       const leadEventId = `${Date.now()}-${initials}${marcadorEvento ? `-${marcadorEvento}` : ''}`;
+      leadEventIdDaReserva = leadEventId;
 
       // 1.1. DEDUP — usa o resultado do background dedup se já checou este telefone;
       // senão consulta na hora (cobre quem cola o número e clica antes de terminar).
@@ -276,6 +285,7 @@ export const useLeadForm = (options: UseLeadFormOptions = {}) => {
         quando: formData.startWhen,
         equipe: formData.employeeCount,
       });
+      notaDaReserva = leadScore;
       // `[Interesse: ...]` do CRM e `interested_tool` das tags: traduzidos da pergunta 7.
       const interestedTool = interesseLegado(formData.clubStatus);
 
@@ -481,6 +491,8 @@ export const useLeadForm = (options: UseLeadFormOptions = {}) => {
         contactIdCadastro = novo.contactId;
         dealIdLucas = novo.caminho === 'lucas' ? novo.dealId : null;
       }
+      // Daqui para baixo o lead está no CRM: exceção que vier depois não chama a reserva.
+      cadastroNoCrm = true;
 
       // 5. Meta Pixel + CAPI direta — dispara TAMBÉM no recadastro (André, 23/Jul/26):
       // o mesmo dono se cadastrando por outro conjunto/público é sinal legítimo de
@@ -665,9 +677,78 @@ export const useLeadForm = (options: UseLeadFormOptions = {}) => {
       }
 
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
-      setSubmitError(errorMessage);
-      onError?.(error instanceof Error ? error : new Error(errorMessage));
+      // RESERVA DO LEAD (dez/2026): de 10 a 11/12 o Ploomes recusou a chave e o lead que caía aqui se
+      // perdia, com "Erro ao criar contato no Ploomes: 401 - …" na tela. Agora, exceção ANTES de o lead
+      // chegar ao CRM manda os dados a /api/lead-reserva (canal do Discord, o time cria o card à mão).
+      // A regra mora em src/lib/lead-reserva.ts (com teste); aqui só se pinta o estado.
+      const falha = await desfechoDaFalha({
+        cadastroNoCrm,
+        erro: error,
+        corpo: () => {
+          let utm: ReturnType<typeof getUtmParams> | undefined;
+          try {
+            utm = getUtmParams();
+          } catch {
+            utm = undefined;
+          }
+          return corpoDaReserva({
+            formData,
+            source,
+            pagina: typeof window !== 'undefined' ? window.location.pathname : undefined,
+            utm,
+            erro: error,
+            leadEventId: leadEventIdDaReserva,
+          });
+        },
+      });
+
+      if (falha.desfecho === 'reservado') {
+        // O MESMO estado de sucesso do caminho normal: a página faz o que já faz (tela de obrigado,
+        // destravar a tabela, inscrever no curso). Duas coisas ficam de fora de propósito:
+        // 1. pixel e CAPI: o lead ainda não está no CRM. O evento contaria um lead que a série do
+        //    Ploomes não tem (a leitura de custo por lead compara as duas) e o card criado à mão nasce
+        //    sem `bb_lead_event_id`, então o evento não casaria com ele;
+        // 2. o WhatsApp do Lucas: ele exige o card da nutrição (dealId), que não existe aqui.
+        // O `onSuccess` recebe `caminho: 'sdr'` sem card nem contato (no corpo da inscrição do curso os
+        // dois são opcionais, lib/curso-api.ts). O redirecionamento ao WhatsApp comercial não depende de card.
+        console.warn('[Lead] o cadastro no Ploomes falhou; o lead foi para a reserva (Discord).');
+        setSubmitted(true);
+        try {
+          let atribuicao: LeadAttribution;
+          try {
+            atribuicao = buildAttribution({
+              barbershopName: formData.barbershopName,
+              whatsapp: formData.whatsapp,
+              employeeCount: formData.employeeCount,
+              startWhen: formData.startWhen || undefined,
+              leadScore: notaDaReserva ?? undefined,
+              leadEventId: leadEventIdDaReserva,
+            });
+          } catch {
+            atribuicao = { originId: originId ?? null, originDesc: originDesc ?? null, fields: {} };
+          }
+          onSuccess?.(
+            montarCadastroConcluido({
+              formData,
+              nota: notaDaReserva,
+              caminho: 'sdr',
+              dealId: null,
+              contactId: null,
+              atribuicao,
+            }),
+          );
+          if (redirectToWhatsApp) redirect();
+        } catch (erroDaPagina) {
+          // O lead já está na reserva: erro da página depois disso não volta para a tela.
+          console.error('[Lead] erro depois da reserva:', erroDaPagina);
+        }
+        return;
+      }
+
+      // 'falhou' → "Não conseguimos registrar agora…" (nunca o erro cru do Ploomes);
+      // 'erro-depois-do-crm' → o tratamento de antes (o lead está no CRM; a exceção não é do Ploomes).
+      setSubmitError(falha.mensagem);
+      onError?.(error instanceof Error ? error : new Error(falha.mensagem));
     } finally {
       setIsSubmitting(false);
     }
@@ -691,6 +772,8 @@ export const useLeadForm = (options: UseLeadFormOptions = {}) => {
     marcadorEvento,
     lucasSoBotao,
     curso,
+    originId,
+    originDesc,
   ]);
 
   const resetForm = useCallback(() => {
