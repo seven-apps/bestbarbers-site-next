@@ -52,21 +52,6 @@ export interface UsePloomesAPIOptions {
   originDesc?: string;
 }
 
-/**
- * Monta o predicado OData para casar um telefone no Ploomes apesar da formatação
- * (ex: "(31) 97226-8877"). contains() faz match literal, então "972268877" NÃO
- * acha por causa do traço. Solução: 2 chunks sempre contíguos em qualquer formato —
- * últimos 4 dígitos (após o traço) + 5 dígitos anteriores (antes do traço, celular BR).
- */
-function buildPhonePredicate(phone: string): string {
-  const digits = phone.replace(/\D/g, '');
-  const last4 = digits.slice(-4);
-  const firstChunk = digits.slice(-9, -4);
-  return firstChunk.length >= 4
-    ? `contains(p/PhoneNumber, '${last4}') and contains(p/PhoneNumber, '${firstChunk}')`
-    : `contains(p/PhoneNumber, '${last4}')`;
-}
-
 /** Põe o trecho da página depois dos prefixos entre colchetes do começo da descrição e antes do resto. */
 export function comTrechoDaPagina(descricao: string | null, trecho: string): string {
   const [, prefixos = '', resto = ''] = (descricao ?? '').match(/^((?:\[[^\]]*\]\s*)*)([\s\S]*)$/) ?? [];
@@ -74,7 +59,14 @@ export function comTrechoDaPagina(descricao: string | null, trecho: string): str
 }
 
 /**
- * Hook para integração com a API do Ploomes CRM
+ * Hook para integração com a API do Ploomes CRM.
+ *
+ * SEGURANÇA: o navegador NÃO fala direto com a API do Ploomes. A chave da API vivia escrita
+ * aqui e ia no bundle público. Todas as chamadas passam pelo route handler interno
+ * /api/ploomes (src/app/api/ploomes/route.ts), que lê a chave de process.env.PLOOMES_API_KEY
+ * no servidor e faz o forward transparente (mesmo payload, mesmo status e mesmo corpo de
+ * resposta do Ploomes), por isso quem chama segue lendo `value[0].Id`.
+ *
  * @param options - Opções para customizar o originId e originDesc
  */
 export const usePloomesAPI = (options: UsePloomesAPIOptions = {}) => {
@@ -82,26 +74,21 @@ export const usePloomesAPI = (options: UsePloomesAPIOptions = {}) => {
   const { getUtmParams, getOriginMapping } = useUtmParams();
 
   /**
-   * ⚠️ DÍVIDA DE SEGURANÇA ABERTA — NÃO "consertar" isto sozinho.
+   * DÍVIDA DE SEGURANÇA — chamada já passou pela rota (dez/2026).
    *
-   * Esta chave é servida no bundle público de toda LP que usa o hook (incluindo a
-   * /do-zero-a-assinatura, que recebe tráfego pago). Quem abre o DevTools tem leitura e escrita
-   * no CRM. O conserto certo JÁ FOI ESCRITO e JÁ ESTÁ NO REPO: `src/app/api/ploomes/route.ts`
-   * (commit 49bc6ba), que lê `process.env.PLOOMES_API_KEY` no servidor.
+   * Até 11/Dez/26 a chave do Ploomes ficava escrita aqui e ia no bundle público de toda LP que usa
+   * o hook. Em 10/Dez/26 às 15h34 o Ploomes passou a recusar essa chave (HTTP 401) e todo
+   * formulário do site parou de criar lead. A troca pelo proxy foi feita (é o revert do 5983f85,
+   * que em 31/Ago devolveu a chamada direta porque a env não existia na Vercel e a captação ficou
+   * 3 dias em zero).
    *
-   * Ele foi REVERTIDO em 31/Ago (commit 5983f85) por decisão do André: subiu sem a env setada no
-   * provedor, toda submissão respondeu 500 e a captação ficou 3 dias em ZERO lead com ~R$1.686 de
-   * mídia entregues. Reaplicar o proxy sem a env é repetir o apagão — por isso o código voltou.
-   *
-   * Ordem para fechar a dívida (nesta ordem, e nenhum passo é pulável):
-   *   1. setar PLOOMES_API_KEY no provedor de deploy (sem prefixo NEXT_PUBLIC);
-   *   2. confirmar em produção que POST /api/ploomes {action:'checkPhone'} responde 200;
-   *   3. só então trocar as 3 chamadas deste hook (e v9/_page.tsx e os 2 forms de Instagram)
-   *      pelo proxy — é reverter o 5983f85;
-   *   4. ROTACIONAR a chave no Ploomes (esta ficou exposta em bundles públicos).
+   * A dívida só FECHA quando: (1) PLOOMES_API_KEY (chave NOVA, sem prefixo NEXT_PUBLIC) existir em
+   * Production na Vercel ANTES do deploy; (2) POST /api/ploomes {action:'checkPhone'} responder
+   * 200 em produção; (3) a chave velha estiver revogada no Ploomes. Nunca volte a pôr a chave
+   * aqui: sem a env, a rota responde 500 "Configuração ausente" — o conserto é setar a env, não
+   * reverter. O teste src/lib/ploomes-sem-chave-no-client.test.ts barra a volta.
    */
-  const PLOOMES_API_KEY = 'B59785E2FC60B0D69BFE51222FE4516699B00F0F97420BBA48E25F648510FB55245A64F7CDB0C89E438AC6C0C56D973F73F99DB7FEF93422E040A2B8816B323B';
-  const PLOOMES_BASE_URL = 'https://api2.ploomes.com';
+  const PLOOMES_PROXY_URL = '/api/ploomes';
 
   /**
    * Atribuição do cadastro (origem, descrição da campanha, campos bb_*) resolvida pela
@@ -214,14 +201,13 @@ export const usePloomesAPI = (options: UsePloomesAPIOptions = {}) => {
   }, [buildAttribution]);
 
   const createContact = useCallback(async (data: PloomesContactData): Promise<PloomesAPIResponse> => {
-    const response = await fetch(`${PLOOMES_BASE_URL}/Contacts`, {
+    const response = await fetch(PLOOMES_PROXY_URL, {
       method: 'POST',
       headers: {
         'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'user-key': PLOOMES_API_KEY
+        'Content-Type': 'application/json'
       },
-      body: JSON.stringify(buildContactPayload(data))
+      body: JSON.stringify({ action: 'createContact', payload: buildContactPayload(data) })
     });
 
     if (!response.ok) {
@@ -259,14 +245,13 @@ export const usePloomesAPI = (options: UsePloomesAPIOptions = {}) => {
       ]
     };
 
-    const response = await fetch(`${PLOOMES_BASE_URL}/Deals`, {
+    const response = await fetch(PLOOMES_PROXY_URL, {
       method: 'POST',
       headers: {
         'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'user-key': PLOOMES_API_KEY
+        'Content-Type': 'application/json'
       },
-      body: JSON.stringify(dealData)
+      body: JSON.stringify({ action: 'createDeal', payload: dealData })
     });
 
     if (!response.ok) {
@@ -279,17 +264,17 @@ export const usePloomesAPI = (options: UsePloomesAPIOptions = {}) => {
 
   const checkPhoneExists = useCallback(async (phone: string): Promise<boolean> => {
     try {
-      const filter = encodeURIComponent(`Phones/any(p: ${buildPhonePredicate(phone)})`);
-      const url = `${PLOOMES_BASE_URL}/Contacts?$filter=${filter}&$top=1&$select=Id,Name`;
-
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 3000);
 
-      const response = await fetch(url, {
+      // O predicado OData (match por chunks de dígitos) mora no route handler.
+      const response = await fetch(PLOOMES_PROXY_URL, {
+        method: 'POST',
         headers: {
           'Accept': 'application/json',
-          'user-key': PLOOMES_API_KEY,
+          'Content-Type': 'application/json',
         },
+        body: JSON.stringify({ action: 'checkPhone', phone }),
         signal: controller.signal,
       });
 
@@ -297,7 +282,7 @@ export const usePloomesAPI = (options: UsePloomesAPIOptions = {}) => {
 
       if (!response.ok) return false;
       const data = await response.json();
-      return (data.value?.length || 0) > 0;
+      return data.exists === true;
     } catch {
       return false;
     }
@@ -330,18 +315,18 @@ export const usePloomesAPI = (options: UsePloomesAPIOptions = {}) => {
    * (contrato 05-contrato-site-os.md §2). Devolve o id do registro; lança em erro HTTP para quem chama avisar.
    */
   const createInteractionRecord = useCallback(async (input: { contactId: number; dealId?: number | null; content: string }): Promise<number | null> => {
-    const response = await fetch(`${PLOOMES_BASE_URL}/InteractionRecords`, {
+    // A rota monta o corpo do POST /InteractionRecords (TypeId 1) só com os 3 campos validados.
+    const response = await fetch(PLOOMES_PROXY_URL, {
       method: 'POST',
       headers: {
         'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'user-key': PLOOMES_API_KEY
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        ContactId: input.contactId,
-        ...(input.dealId ? { DealId: input.dealId } : {}),
-        TypeId: 1,
-        Content: input.content,
+        action: 'createInteractionRecord',
+        contactId: input.contactId,
+        ...(input.dealId ? { dealId: input.dealId } : {}),
+        content: input.content,
       }),
     });
     if (!response.ok) {
