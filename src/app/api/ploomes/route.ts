@@ -14,6 +14,13 @@ import { NextRequest, NextResponse } from 'next/server';
  *   - createDeal    → POST /Deals       (payload = corpo Ploomes montado no client)
  *   - patchContact  → PATCH /Contacts(id) (tag pós-criação do quiz V9)
  *   - checkPhone    → GET /Contacts?$filter=... (dedup por telefone; responde { exists })
+ *   - createInteractionRecord → POST /InteractionRecords (anotação da consultoria, dez/2026).
+ *       Diferente das outras, o corpo NÃO vem pronto do client: a rota monta
+ *       { ContactId, DealId?, TypeId: 1, Content } só com os 3 campos validados.
+ *
+ * Quem chama: src/hooks/usePloomesAPI.ts, src/app/v9/_page.tsx e os 2 forms de Instagram
+ * (mesma origem, caminho relativo). A rota não responde CORS de propósito: nenhuma página de
+ * outro domínio precisa dela (ver o comentário nos HTML de src/bestbarbers.webflow/).
  */
 
 const PLOOMES_BASE_URL = 'https://api2.ploomes.com';
@@ -26,6 +33,8 @@ interface PloomesProxyBody {
   payload?: unknown;
   contactId?: unknown;
   phone?: unknown;
+  dealId?: unknown;
+  content?: unknown;
 }
 
 /**
@@ -73,6 +82,13 @@ async function forward(
 function isNonEmptyString(v: unknown): v is string {
   return typeof v === 'string' && v.trim().length > 0;
 }
+
+function isPositiveInt(v: unknown): v is number {
+  return typeof v === 'number' && Number.isInteger(v) && v > 0;
+}
+
+/** Teto da anotação: a ficha da consultoria tem centenas de caracteres; acima disso é abuso, não lead. */
+const MAX_INTERACTION_CONTENT = 20_000;
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const apiKey = process.env.PLOOMES_API_KEY;
@@ -182,6 +198,34 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       } catch {
         return NextResponse.json({ exists: false });
       }
+    }
+
+    case 'createInteractionRecord': {
+      const { contactId, dealId, content } = body;
+      if (!isPositiveInt(contactId)) {
+        return NextResponse.json(
+          { error: 'Payload inválido para createInteractionRecord: contactId numérico é obrigatório.' },
+          { status: 400 },
+        );
+      }
+      if (dealId !== undefined && dealId !== null && !isPositiveInt(dealId)) {
+        return NextResponse.json(
+          { error: 'Payload inválido para createInteractionRecord: dealId, quando vem, é numérico.' },
+          { status: 400 },
+        );
+      }
+      if (!isNonEmptyString(content) || content.length > MAX_INTERACTION_CONTENT) {
+        return NextResponse.json(
+          { error: `Payload inválido para createInteractionRecord: content é texto de 1 a ${MAX_INTERACTION_CONTENT} caracteres.` },
+          { status: 400 },
+        );
+      }
+      return forward(apiKey, '/InteractionRecords', 'POST', {
+        ContactId: contactId,
+        ...(dealId ? { DealId: dealId } : {}),
+        TypeId: 1,
+        Content: content,
+      });
     }
 
     default:

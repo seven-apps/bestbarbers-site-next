@@ -215,7 +215,7 @@ export default function FormularioCustomizado() {
 
 Os hooks usam as seguintes configurações que podem ser customizadas:
 
-- **Ploomes API Key**: Hardcoded no hook `usePloomesAPI`
+- **Ploomes API Key**: só no servidor, em `PLOOMES_API_KEY` (env da Vercel, sem prefixo `NEXT_PUBLIC`). O hook `usePloomesAPI` chama a rota `/api/ploomes` (`src/app/api/ploomes/route.ts`), nunca a API do Ploomes direto; `src/lib/ploomes-sem-chave-no-client.test.ts` barra a volta da chave ao client
 - **WhatsApp Number**: `5531998816844` no hook `useWhatsAppRedirect`
 - **UTM Mappings**: Definidos no hook `useUtmParams`
 
