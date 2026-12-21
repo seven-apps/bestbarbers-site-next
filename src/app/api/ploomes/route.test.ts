@@ -47,10 +47,17 @@ beforeEach(() => {
   respostaFalsa = () => new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
 });
 
-function pedido(corpo: unknown): NextRequest {
+// Cada pedido sai de um IP novo, para o limite por IP só aparecer no teste dele.
+let ipSeq = 0;
+const ipNovo = () => `10.1.${Math.floor(++ipSeq / 250)}.${ipSeq % 250}`;
+
+function pedido(corpo: unknown, opcoes: { origin?: string | null; ip?: string } = {}): NextRequest {
+  const headers: Record<string, string> = { "Content-Type": "application/json", "x-forwarded-for": opcoes.ip ?? ipNovo() };
+  const origin = opcoes.origin === undefined ? "https://www.bestbarbers.app" : opcoes.origin;
+  if (origin) headers.origin = origin;
   return new Request("http://localhost/api/ploomes", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(corpo),
   }) as unknown as NextRequest;
 }
@@ -141,4 +148,61 @@ test("ação desconhecida responde 400 (a rota não é passthrough genérico)", 
   const res = await POST(pedido({ action: "get", path: "/Users" }));
   assert.equal(res.status, 400);
   assert.equal(chamadas.length, 0);
+});
+
+// ─── Filtro de 21/Dez/26: origem, limite por IP e o robô do formulário do curso ───────────────
+
+const CONTATO = { Name: "Barbearia do Zé", OriginId: 40210374, Phones: [{ PhoneNumber: "(31) 97226-8877", TypeId: 2, CountryId: 0 }] };
+
+test("403: pedido de outra origem (ou sem origem) não chega ao Ploomes", async () => {
+  for (const origin of ["https://exemplo.invalid", "https://bestbarbers.app.exemplo.invalid", null]) {
+    const res = await POST(pedido({ action: "createContact", payload: CONTATO }, { origin }));
+    assert.equal(res.status, 403, String(origin));
+  }
+  assert.equal(chamadas.length, 0);
+});
+
+test("aceita o site, a prévia da Vercel deste projeto e o localhost", async () => {
+  for (const origin of ["https://bestbarbers.app", "https://bestbarbers-site-next-git-x-bestbarbers.vercel.app", "http://localhost:3000"]) {
+    const res = await POST(pedido({ action: "createContact", payload: CONTATO }, { origin }));
+    assert.equal(res.status, 200, origin);
+  }
+  assert.equal(chamadas.length, 3);
+});
+
+test("400: createContact com dono e barbearia de letras aleatórias (o robô de dez/26) não chega ao Ploomes", async () => {
+  const payload = {
+    ...CONTATO,
+    Name: "YHXDzXrahfjWRpemoe",
+    OtherProperties: [{ FieldKey: "contact_DA6F2406-FE50-4EFC-BBB5-A3463435B427", StringValue: "VDuVRfopdKGIcAjnE" }],
+  };
+  const res = await POST(pedido({ action: "createContact", payload }));
+  assert.equal(res.status, 400);
+  assert.equal(chamadas.length, 0);
+});
+
+test("barbearia em CamelCase com dono de gente passa", async () => {
+  const payload = {
+    ...CONTATO,
+    Name: "BarberShopPremium",
+    OtherProperties: [{ FieldKey: "contact_DA6F2406-FE50-4EFC-BBB5-A3463435B427", StringValue: "Zé da Silva" }],
+  };
+  const res = await POST(pedido({ action: "createContact", payload }));
+  assert.equal(res.status, 200);
+  assert.equal(chamadas.length, 1);
+});
+
+test("429: o 11º contato do mesmo IP em 10 minutos é barrado, e o 61º pedido de qualquer tipo também", async () => {
+  const ip = "10.9.9.9";
+  for (let i = 0; i < 10; i++) {
+    assert.equal((await POST(pedido({ action: "createContact", payload: CONTATO }, { ip }))).status, 200);
+  }
+  assert.equal((await POST(pedido({ action: "createContact", payload: CONTATO }, { ip }))).status, 429);
+  assert.equal(chamadas.length, 10);
+
+  const outroIp = "10.9.9.10";
+  for (let i = 0; i < 60; i++) {
+    await POST(pedido({ action: "checkPhone", phone: "(31) 97226-8877" }, { ip: outroIp }));
+  }
+  assert.equal((await POST(pedido({ action: "checkPhone", phone: "(31) 97226-8877" }, { ip: outroIp }))).status, 429);
 });

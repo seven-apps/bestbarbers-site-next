@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { LIMITES_RESERVA, cortar } from '../../../lib/lead-reserva.ts';
+import { LIMITES_RESERVA, cortar, motivoBarradoNoCanal, type MotivoBarradoNoCanal } from '../../../lib/lead-reserva.ts';
+import { nomesDeRobo } from '../../../lib/anti-robo.ts';
+import { criarLimitePorIp, ipDoPedido, origemDoPedido, origemPermitida } from '../../../lib/filtro-de-pedido.ts';
 
 /**
  * RESERVA DO LEAD (dez/2026) — quando o Ploomes recusa o cadastro, o navegador manda o lead para cá
@@ -10,13 +12,12 @@ import { LIMITES_RESERVA, cortar } from '../../../lib/lead-reserva.ts';
  * Quem chama: src/hooks/useLeadForm.ts, pelo `reservarLead` de src/lib/lead-reserva.ts, no `catch`
  * do envio (só quando o lead ainda não chegou ao CRM).
  *
- * Respostas: 200 reserva entregue · 400 corpo inválido · 403 origem fora da lista · 429 limite por IP ·
+ * Respostas: 200 reserva entregue (ou descartada em silêncio quando dono e barbearia têm cara de robô, ver
+ * src/lib/anti-robo.ts) · 400 corpo inválido · 403 origem fora da lista · 429 limite por IP ·
  * 503 env ausente · 502 Discord fora (não-2xx ou 5 s sem resposta).
  *
- * FILTRO LEVE, de propósito: a origem (Origin, ou Referer quando o navegador não manda Origin) e o
- * limite por IP barram robô distraído e clique repetido, não atacante. Qualquer cliente fora do
- * navegador forja os dois cabeçalhos, e o limite vive na memória de cada instância da Vercel (não é
- * compartilhado nem sobrevive a um cold start). O que segura o estrago de verdade: o webhook só
+ * FILTRO LEVE, de propósito (src/lib/filtro-de-pedido.ts): a origem e o limite por IP barram robô
+ * distraído e clique repetido, não atacante. O que segura o estrago de verdade: o webhook só
  * escreve num canal, `allowed_mentions` vazio impede qualquer menção e o texto do usuário chega
  * neutralizado (sem markdown, crase nem @).
  *
@@ -27,10 +28,7 @@ import { LIMITES_RESERVA, cortar } from '../../../lib/lead-reserva.ts';
 const TIMEOUT_DISCORD_MS = 5_000;
 
 /** Limite por IP: 5 envios a cada 10 minutos. */
-const LIMITE_POR_IP = 5;
-const JANELA_LIMITE_MS = 10 * 60 * 1000;
-/** Acima disto o mapa de IPs é varrido inteiro (as entradas vencidas saem). */
-const MAX_IPS_NA_MEMORIA = 5_000;
+const passouDoLimite = criarLimitePorIp(5, 10 * 60 * 1000);
 
 /** Corpo maior que isto não é lead, é abuso. */
 const MAX_CORPO_BYTES = 10_000;
@@ -40,55 +38,11 @@ const MAX_MENSAGEM = 1_990;
 
 const ABERTURA = 'Lead do site sem card: o Ploomes recusou. Criar o card à mão e chamar.';
 
-/**
- * Origens aceitas: o site em produção, as prévias da Vercel DESTE projeto
- * (bestbarbers-site-next-<hash|git-branch>-bestbarbers.vercel.app) e o localhost do dev.
- */
-const ORIGENS_FIXAS = new Set(['https://bestbarbers.app', 'https://www.bestbarbers.app']);
-const ORIGEM_PREVIA = /^https:\/\/bestbarbers-site-next-[a-z0-9-]+-bestbarbers\.vercel\.app$/;
-const ORIGEM_LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
-
-function origemDoPedido(request: NextRequest): string | null {
-  const origin = request.headers.get('origin');
-  if (origin) return origin;
-  const referer = request.headers.get('referer');
-  if (!referer) return null;
-  try {
-    return new URL(referer).origin;
-  } catch {
-    return null;
-  }
-}
-
-function origemPermitida(origem: string | null): boolean {
-  if (!origem) return false;
-  return ORIGENS_FIXAS.has(origem) || ORIGEM_PREVIA.test(origem) || ORIGEM_LOCAL.test(origem);
-}
-
-// Limite em memória por IP (ver o FILTRO LEVE acima).
-const enviosPorIp = new Map<string, number[]>();
-
-function ipDoPedido(request: NextRequest): string {
-  const encaminhado = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return encaminhado || request.headers.get('x-real-ip')?.trim() || 'desconhecido';
-}
-
-/** Registra o envio e diz se o IP passou do limite. */
-function passouDoLimite(ip: string, agora: number): boolean {
-  if (enviosPorIp.size > MAX_IPS_NA_MEMORIA) {
-    for (const [chave, tempos] of enviosPorIp) {
-      if (tempos.every((t) => agora - t >= JANELA_LIMITE_MS)) enviosPorIp.delete(chave);
-    }
-  }
-  const recentes = (enviosPorIp.get(ip) ?? []).filter((t) => agora - t < JANELA_LIMITE_MS);
-  if (recentes.length >= LIMITE_POR_IP) {
-    enviosPorIp.set(ip, recentes);
-    return true;
-  }
-  recentes.push(agora);
-  enviosPorIp.set(ip, recentes);
-  return false;
-}
+/** O anti-robô barrou por uma regra não medida em lead real: quase sempre é robô, e o canal deixa a dúvida à vista. */
+const ABERTURA_BARRADO: Record<MotivoBarradoNoCanal, string> = {
+  'campo-isca': 'Envio barrado como robô: preencheu o campo escondido. Se for gente, criar o card à mão e chamar.',
+  'rapido-demais': 'Envio barrado como robô: enviado em menos de 2 segundos. Se for gente, criar o card à mão e chamar.',
+};
 
 interface Reserva {
   ownerName: string;
@@ -105,6 +59,7 @@ interface Reserva {
   utm: { source: string; medium: string; campaign: string; content: string };
   erro: string;
   leadEventId: string;
+  barrado?: MotivoBarradoNoCanal;
 }
 
 /** Valida e corta. `null` = inválido (400). */
@@ -146,6 +101,7 @@ function validar(corpo: unknown): Reserva | null {
     },
     erro: cortar(c.erro, L.erro),
     leadEventId: cortar(c.leadEventId, L.leadEventId),
+    barrado: motivoBarradoNoCanal(c.barrado),
   };
 }
 
@@ -201,7 +157,7 @@ function mensagemDoDiscord(r: Reserva, agora: Date): string {
   const pagina = [r.pagina, r.source].filter(Boolean).map(neutralizar).join(' · ');
 
   const linhas = [
-    `**${ABERTURA}**`,
+    `**${r.barrado ? ABERTURA_BARRADO[r.barrado] : ABERTURA}**`,
     `Nome: ${campo(r.ownerName)}`,
     // O link é montado só com dígitos: nada do usuário entra cru na URL.
     `WhatsApp: ${neutralizar(r.whatsapp)} · ${linkDoWhatsApp(r.digitos)}`,
@@ -247,6 +203,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       { error: 'Dados inválidos: nome, barbearia (até 120 caracteres) e WhatsApp (10 a 13 dígitos) são obrigatórios.' },
       { status: 400 },
     );
+  }
+
+  // Robô (src/lib/anti-robo.ts): a resposta é a do sucesso, para ele não aprender a contornar, e nada vai ao canal.
+  if (nomesDeRobo(reserva.ownerName, reserva.barbershopName)) {
+    console.log('[lead-reserva] envio descartado: dono e barbearia com cara de robô.');
+    return NextResponse.json({ ok: true });
   }
 
   const webhook = process.env.DISCORD_WEBHOOK_RESERVA_LEAD;

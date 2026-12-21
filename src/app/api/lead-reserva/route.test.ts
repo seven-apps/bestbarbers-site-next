@@ -241,6 +241,22 @@ test("400: dados inválidos não chegam ao Discord", async () => {
   assert.equal(chamadas.length, 0);
 });
 
+test("200 sem postar: dono e barbearia de letras aleatórias (o robô de dez/26) não chegam ao canal", async () => {
+  const res = await POST(pedido({ ...LEAD, ownerName: "VDuVRfopdKGIcAjnE", barbershopName: "YHXDzXrahfjWRpemoe" }));
+  assert.equal(res.status, 200);
+  assert.equal(chamadas.length, 0);
+});
+
+test("200: barrado pelo campo-isca ou pela pressa chega ao canal com título próprio; motivo desconhecido é ignorado", async () => {
+  await POST(pedido({ ...LEAD, barrado: "campo-isca" }));
+  await POST(pedido({ ...LEAD, barrado: "rapido-demais" }));
+  await POST(pedido({ ...LEAD, barrado: "qualquer-coisa" }));
+  assert.equal(chamadas.length, 3);
+  assert.match(corpoEnviado(chamadas[0]).content, /^\*\*Envio barrado como robô: preencheu o campo escondido\./);
+  assert.match(corpoEnviado(chamadas[1]).content, /^\*\*Envio barrado como robô: enviado em menos de 2 segundos\./);
+  assert.match(corpoEnviado(chamadas[2]).content, /^\*\*Lead do site sem card: o Ploomes recusou\./);
+});
+
 test("503: sem DISCORD_WEBHOOK_RESERVA_LEAD a rota avisa e não chama nada", async () => {
   delete process.env.DISCORD_WEBHOOK_RESERVA_LEAD;
   const res = await POST(pedido(LEAD));

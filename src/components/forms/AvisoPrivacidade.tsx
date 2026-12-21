@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CampoIsca } from "./CampoIsca";
 
 /**
  * Aviso sob o botão de envio — o mesmo texto em TODAS as portas.
@@ -48,12 +49,14 @@ export function AvisoPrivacidade({
 }: AvisoPrivacidadeProps) {
   const cor = variante === "claro" ? "rgba(30,30,30,0.6)" : "rgba(255,255,255,0.45)";
 
+  // O campo-isca do anti-robô entra com o aviso porque o aviso está dentro do <form> de todas as portas (CampoIsca.tsx).
   if (somenteLink) {
     return (
       <p
         className={`text-center text-[11px] leading-[16px] mt-3 ${className}`}
         style={{ color: cor, fontFamily: "var(--font-montserrat)" }}
       >
+        <CampoIsca />
         <Link
           href={ROTA_POLITICA_PRIVACIDADE}
           target="_blank"
@@ -72,6 +75,7 @@ export function AvisoPrivacidade({
       className={`text-center text-[11px] leading-[16px] mt-3 ${className}`}
       style={{ color: cor, fontFamily: "var(--font-montserrat)" }}
     >
+      <CampoIsca />
       {comEmail ? TEXTO_AVISO_PRIVACIDADE_COM_EMAIL : TEXTO_AVISO_PRIVACIDADE}{" "}
       <Link
         href={ROTA_POLITICA_PRIVACIDADE}
