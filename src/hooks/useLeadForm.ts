@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { usePhoneMask } from './usePhoneMask';
 import { usePloomesAPI, type PloomesContactData } from './usePloomesAPI';
 import { useWhatsAppRedirect } from './useWhatsAppRedirect';
@@ -28,6 +28,7 @@ import { portaDoLead } from '@/lib/tracking/porta';
 import { varianteVista } from '@/lib/ab-clube';
 import { abPaginaDaJanela } from '@/lib/ab-pagina';
 import { corpoDaReserva, desfechoDaFalha } from '@/lib/lead-reserva';
+import { CAMPO_ISCA, motivoDeRobo } from '@/lib/anti-robo';
 import type { LeadAttribution } from '@/lib/lead-attribution';
 
 export type { CadastroConcluido } from '@/lib/cadastro-concluido';
@@ -146,6 +147,11 @@ export const useLeadForm = (options: UseLeadFormOptions = {}) => {
   // Cache do dedup pra evitar duplo round-trip no submit. `exists` não bloqueia mais
   // nada: decide entre criar contato novo (fluxo padrão) e criar card de recadastro.
   const dedupCacheRef = useRef<{ phone: string; exists: boolean } | null>(null);
+  // ANTI-ROBÔ (21/Dez/26, src/lib/anti-robo.ts): quando o formulário abriu, para medir o envio rápido demais.
+  const abertoEmRef = useRef<number | null>(null);
+  useEffect(() => {
+    abertoEmRef.current = Date.now();
+  }, []);
 
   const { applyPhoneMask, isValidPhone } = usePhoneMask();
   const { submitLead, checkPhoneExists, buildAttribution, buildContactPayload } = usePloomesAPI({ originId, originDesc });
@@ -245,6 +251,23 @@ export const useLeadForm = (options: UseLeadFormOptions = {}) => {
     const validationError = validateForm();
     if (validationError) {
       setSubmitError(validationError);
+      return;
+    }
+
+    // ANTI-ROBÔ (src/lib/anti-robo.ts): robô vê o sucesso e nada sai daqui (sem card, curso, pixel nem reserva),
+    // para não aprender a contornar. O formulário fica no estado de enviado.
+    const iscaPreenchida = typeof document !== 'undefined'
+      && Array.from(document.querySelectorAll<HTMLInputElement>(`input[name="${CAMPO_ISCA}"]`)).some((c) => c.value.trim() !== '');
+    const motivoRobo = motivoDeRobo({
+      dono: formData.ownerName,
+      barbearia: formData.barbershopName,
+      iscaPreenchida,
+      msDesdeAbertura: abertoEmRef.current === null ? null : Date.now() - abertoEmRef.current,
+    });
+    if (motivoRobo) {
+      console.warn(`[anti-robô] envio descartado (${motivoRobo}).`);
+      setSubmitError(null);
+      setSubmitted(true);
       return;
     }
 

@@ -241,6 +241,12 @@ test("400: dados inválidos não chegam ao Discord", async () => {
   assert.equal(chamadas.length, 0);
 });
 
+test("200 sem postar: dono e barbearia de letras aleatórias (o robô de dez/26) não chegam ao canal", async () => {
+  const res = await POST(pedido({ ...LEAD, ownerName: "VDuVRfopdKGIcAjnE", barbershopName: "YHXDzXrahfjWRpemoe" }));
+  assert.equal(res.status, 200);
+  assert.equal(chamadas.length, 0);
+});
+
 test("503: sem DISCORD_WEBHOOK_RESERVA_LEAD a rota avisa e não chama nada", async () => {
   delete process.env.DISCORD_WEBHOOK_RESERVA_LEAD;
   const res = await POST(pedido(LEAD));

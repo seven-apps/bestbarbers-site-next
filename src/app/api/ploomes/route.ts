@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { nomesDeRobo } from '../../../lib/anti-robo.ts';
+import { criarLimitePorIp, ipDoPedido, origemDoPedido, origemPermitida } from '../../../lib/filtro-de-pedido.ts';
+import { PLOOMES_LEGACY_FIELDS } from '../../../lib/ploomes-fields.ts';
 
 /**
  * Proxy server-side para a API do Ploomes CRM.
@@ -21,9 +24,33 @@ import { NextRequest, NextResponse } from 'next/server';
  * Quem chama: src/hooks/usePloomesAPI.ts, src/app/v9/_page.tsx e os 2 forms de Instagram
  * (mesma origem, caminho relativo). A rota não responde CORS de propósito: nenhuma página de
  * outro domínio precisa dela (ver o comentário nos HTML de src/bestbarbers.webflow/).
+ *
+ * FILTRO (21/Dez/26, src/lib/filtro-de-pedido.ts e src/lib/anti-robo.ts): até ali a rota aceitava
+ * pedido de qualquer origem, sem limite, e repassava ao Ploomes com a nossa chave. Agora:
+ *   - 403 quando a origem não é o site (nem a prévia da Vercel, nem o localhost);
+ *   - 429 acima de 60 pedidos por IP em 10 min, ou de 10 contatos criados por IP em 10 min
+ *     (folga para evento com muita gente no mesmo Wi-Fi; o robô de dez/26 mandava 1 a cada 20 min);
+ *   - 400 no createContact com dono e barbearia de letras aleatórias (o padrão do robô de dez/26).
+ * O formulário já descarta esse envio antes (useLeadForm); aqui é a mesma regra para quem chama a
+ * rota sem passar pelo formulário.
  */
 
 const PLOOMES_BASE_URL = 'https://api2.ploomes.com';
+
+/** Limites por IP (ver FILTRO acima). */
+const JANELA_LIMITE_MS = 10 * 60 * 1000;
+const passouDoLimiteGeral = criarLimitePorIp(60, JANELA_LIMITE_MS);
+const passouDoLimiteDeContatos = criarLimitePorIp(10, JANELA_LIMITE_MS);
+
+/** O nome do dono vai no campo legado do contato; o `Name` do contato é a barbearia. */
+function donoDoContato(payload: { OtherProperties?: unknown }): unknown {
+  if (!Array.isArray(payload.OtherProperties)) return undefined;
+  const campo = payload.OtherProperties.find(
+    (p): p is { StringValue?: unknown } =>
+      !!p && typeof p === 'object' && (p as { FieldKey?: unknown }).FieldKey === PLOOMES_LEGACY_FIELDS.ownerName,
+  );
+  return campo?.StringValue;
+}
 
 /** Timeout do dedup no upstream — o client aborta em 3s, então aqui fica abaixo disso. */
 const CHECK_PHONE_TIMEOUT_MS = 2_500;
@@ -99,6 +126,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     );
   }
 
+  if (!origemPermitida(origemDoPedido(request))) {
+    return NextResponse.json({ error: 'Origem não permitida.' }, { status: 403 });
+  }
+  const ip = ipDoPedido(request);
+  if (passouDoLimiteGeral(ip, Date.now())) {
+    return NextResponse.json({ error: 'Muitos envios. Tente de novo em alguns minutos.' }, { status: 429 });
+  }
+
   let body: PloomesProxyBody;
   try {
     body = (await request.json()) as PloomesProxyBody;
@@ -108,7 +143,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   switch (body.action) {
     case 'createContact': {
-      const payload = body.payload as { Name?: unknown; Phones?: unknown } | undefined;
+      const payload = body.payload as { Name?: unknown; Phones?: unknown; OtherProperties?: unknown } | undefined;
       if (
         !payload ||
         typeof payload !== 'object' ||
@@ -120,6 +155,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           { error: 'Payload inválido para createContact: Name e Phones são obrigatórios.' },
           { status: 400 },
         );
+      }
+      if (nomesDeRobo(donoDoContato(payload), payload.Name)) {
+        return NextResponse.json({ error: 'Payload inválido para createContact.' }, { status: 400 });
+      }
+      if (passouDoLimiteDeContatos(ip, Date.now())) {
+        return NextResponse.json({ error: 'Muitos envios. Tente de novo em alguns minutos.' }, { status: 429 });
       }
       return forward(apiKey, '/Contacts', 'POST', payload);
     }
