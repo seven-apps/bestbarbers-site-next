@@ -63,6 +63,19 @@ export interface CorpoReserva {
   /** Mensagem da falha, cortada em 300. */
   erro?: string;
   leadEventId?: string;
+  /**
+   * O anti-robô barrou o envio por uma regra que não foi medida em lead real (src/lib/anti-robo.ts). Vai ao canal
+   * com título próprio para alguém olhar: se for gente, o card nasce à mão. O nome aleatório (medido) não vem aqui.
+   */
+  barrado?: MotivoBarradoNoCanal;
+}
+
+/** As regras do anti-robô que avisam no canal em vez de descartar calado. */
+export const MOTIVOS_BARRADO_NO_CANAL = ["campo-isca", "rapido-demais"] as const;
+export type MotivoBarradoNoCanal = (typeof MOTIVOS_BARRADO_NO_CANAL)[number];
+
+export function motivoBarradoNoCanal(valor: unknown): MotivoBarradoNoCanal | undefined {
+  return (MOTIVOS_BARRADO_NO_CANAL as readonly unknown[]).includes(valor) ? (valor as MotivoBarradoNoCanal) : undefined;
 }
 
 /** Corta em `max` caracteres; tudo que não é texto vira vazio. */
@@ -92,6 +105,7 @@ export function corpoDaReserva(input: {
   utm?: { utm_source?: string | null; utm_medium?: string | null; utm_campaign?: string | null; utm_content?: string | null };
   erro?: unknown;
   leadEventId?: string;
+  barrado?: unknown;
 }): CorpoReserva {
   const L = LIMITES_RESERVA;
   const f = input.formData;
@@ -131,6 +145,8 @@ export function corpoDaReserva(input: {
   if (e) corpo.erro = e;
   const id = opcional(input.leadEventId, L.leadEventId);
   if (id) corpo.leadEventId = id;
+  const barrado = motivoBarradoNoCanal(input.barrado);
+  if (barrado) corpo.barrado = barrado;
   return corpo;
 }
 

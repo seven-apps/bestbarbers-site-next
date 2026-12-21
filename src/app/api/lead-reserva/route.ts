@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { LIMITES_RESERVA, cortar } from '../../../lib/lead-reserva.ts';
+import { LIMITES_RESERVA, cortar, motivoBarradoNoCanal, type MotivoBarradoNoCanal } from '../../../lib/lead-reserva.ts';
 import { nomesDeRobo } from '../../../lib/anti-robo.ts';
 import { criarLimitePorIp, ipDoPedido, origemDoPedido, origemPermitida } from '../../../lib/filtro-de-pedido.ts';
 
@@ -38,6 +38,12 @@ const MAX_MENSAGEM = 1_990;
 
 const ABERTURA = 'Lead do site sem card: o Ploomes recusou. Criar o card à mão e chamar.';
 
+/** O anti-robô barrou por uma regra não medida em lead real: quase sempre é robô, e o canal deixa a dúvida à vista. */
+const ABERTURA_BARRADO: Record<MotivoBarradoNoCanal, string> = {
+  'campo-isca': 'Envio barrado como robô: preencheu o campo escondido. Se for gente, criar o card à mão e chamar.',
+  'rapido-demais': 'Envio barrado como robô: enviado em menos de 2 segundos. Se for gente, criar o card à mão e chamar.',
+};
+
 interface Reserva {
   ownerName: string;
   whatsapp: string;
@@ -53,6 +59,7 @@ interface Reserva {
   utm: { source: string; medium: string; campaign: string; content: string };
   erro: string;
   leadEventId: string;
+  barrado?: MotivoBarradoNoCanal;
 }
 
 /** Valida e corta. `null` = inválido (400). */
@@ -94,6 +101,7 @@ function validar(corpo: unknown): Reserva | null {
     },
     erro: cortar(c.erro, L.erro),
     leadEventId: cortar(c.leadEventId, L.leadEventId),
+    barrado: motivoBarradoNoCanal(c.barrado),
   };
 }
 
@@ -149,7 +157,7 @@ function mensagemDoDiscord(r: Reserva, agora: Date): string {
   const pagina = [r.pagina, r.source].filter(Boolean).map(neutralizar).join(' · ');
 
   const linhas = [
-    `**${ABERTURA}**`,
+    `**${r.barrado ? ABERTURA_BARRADO[r.barrado] : ABERTURA}**`,
     `Nome: ${campo(r.ownerName)}`,
     // O link é montado só com dígitos: nada do usuário entra cru na URL.
     `WhatsApp: ${neutralizar(r.whatsapp)} · ${linkDoWhatsApp(r.digitos)}`,

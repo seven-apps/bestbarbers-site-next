@@ -27,7 +27,7 @@ import { MSG_EQUIPE, MSG_QUANDO } from '@/lib/qualificacao';
 import { portaDoLead } from '@/lib/tracking/porta';
 import { varianteVista } from '@/lib/ab-clube';
 import { abPaginaDaJanela } from '@/lib/ab-pagina';
-import { corpoDaReserva, desfechoDaFalha } from '@/lib/lead-reserva';
+import { corpoDaReserva, desfechoDaFalha, motivoBarradoNoCanal, reservarLead } from '@/lib/lead-reserva';
 import { CAMPO_ISCA, motivoDeRobo } from '@/lib/anti-robo';
 import type { LeadAttribution } from '@/lib/lead-attribution';
 
@@ -266,6 +266,24 @@ export const useLeadForm = (options: UseLeadFormOptions = {}) => {
     });
     if (motivoRobo) {
       console.warn(`[anti-robô] envio descartado (${motivoRobo}).`);
+      // Campo-isca e pressa não foram medidos em lead real: o envio vai ao canal da reserva com título próprio, para
+      // a dúvida ficar à vista (falha nunca calada). O nome aleatório (0 erro em 3.543 cards) não avisa ninguém.
+      const barrado = motivoBarradoNoCanal(motivoRobo);
+      if (barrado) {
+        let utm: ReturnType<typeof getUtmParams> | undefined;
+        try {
+          utm = getUtmParams();
+        } catch {
+          utm = undefined;
+        }
+        void reservarLead(corpoDaReserva({
+          formData,
+          source,
+          pagina: typeof window !== 'undefined' ? window.location.pathname : undefined,
+          utm,
+          barrado,
+        }));
+      }
       setSubmitError(null);
       setSubmitted(true);
       return;
