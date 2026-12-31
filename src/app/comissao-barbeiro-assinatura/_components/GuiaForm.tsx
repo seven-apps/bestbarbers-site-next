@@ -135,7 +135,7 @@ export function GuiaForm() {
             color: "#1e1e1e",
           }}
         >
-          Baixe o guia Como pagar{" "}
+          Baixe o guia Como calcular{" "}
           <span style={{ color: "#ebad04" }}>a comissão do barbeiro</span> na assinatura
         </h2>
         <p

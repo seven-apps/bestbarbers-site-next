@@ -20,7 +20,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-// LP de captura fria do guia "Passo a passo pra sua barbearia rodar sem você" (#16).
+// LP de captura fria do guia "Como fazer sua barbearia rodar sem você" (#16).
 // Molde: /subir-preco-assinatura (mesma estrutura de seções, mesma moldura, strings e ícones trocados).
 //
 // FONTE DA COPY (20/Out/2026):
@@ -190,7 +190,7 @@ export default function RodarSemVocePage() {
 
               <p className="text-white/70 text-base md:text-lg leading-relaxed mb-8 max-w-xl mx-auto lg:mx-0">
                 Guia gratuito:{" "}
-                <strong className="text-white">Passo a passo pra sua barbearia rodar sem você</strong>.
+                <strong className="text-white">Como fazer sua barbearia rodar sem você</strong>.
                 O perfil que filtra antes da vaga, a contratação em 4 etapas, a meta que paga sem estourar o caixa e a
                 saída sem drama — 12 capítulos, com ficha pra preencher.
               </p>
@@ -374,16 +374,16 @@ export default function RodarSemVocePage() {
             </h2>
             <p className="text-white/70 text-base md:text-lg leading-relaxed mb-5">
               Ele é pra quem já tem equipe na cadeira — dois barbeiros ou mais. Sem equipe, não há quem contratar,
-              treinar ou cobrar. Se a sua barbearia ainda não tem clube, comece pelo{" "}
+              treinar ou cobrar. Se a sua barbearia ainda não tem clube, comece pelo guia{" "}
               <Link href="/do-zero-a-assinatura" className="text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">
-                Assinatura do Zero
+                Como montar a assinatura da sua barbearia do zero
               </Link>
               : o capítulo da equipe no clube continua o que ele ensina.
             </p>
             <p className="text-white/70 text-base md:text-lg leading-relaxed">
-              E se o que você quer é encher a agenda com cliente novo sem gastar com anúncio, o caminho é o{" "}
+              E se o que você quer é encher a agenda com cliente novo sem gastar com anúncio, o caminho é o guia{" "}
               <Link href="/assinante-por-indicacao" className="text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">
-                Assinante por Indicação
+                Como fazer seus clientes indicarem novos assinantes
               </Link>
               . Este aqui é pra quem quer a casa rodando sem depender de você.
             </p>
@@ -424,7 +424,7 @@ export default function RodarSemVocePage() {
       <FooterSimple />
       <div className="bg-[#0a0a0a] pb-10 px-4">
         <p className="text-white/35 text-[11px] leading-relaxed text-center max-w-2xl mx-auto">
-          Ao enviar seus dados, você autoriza a BestBarbers a entrar em contato sobre o guia Passo a passo pra sua barbearia rodar sem você e suas soluções, conforme a Lei Geral de Proteção de Dados (LGPD).
+          Ao enviar seus dados, você autoriza a BestBarbers a entrar em contato sobre o guia Como fazer sua barbearia rodar sem você e suas soluções, conforme a Lei Geral de Proteção de Dados (LGPD).
           Seus dados não são compartilhados com terceiros e você pode pedir a remoção a qualquer momento.
         </p>
       </div>

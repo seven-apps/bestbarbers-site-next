@@ -125,7 +125,8 @@ export function GuiaForm() {
             color: "#1e1e1e",
           }}
         >
-          Baixe o guia <span style={{ color: "#ebad04" }}>Cadeira Cheia</span>
+          Baixe o guia Como trazer de volta{" "}
+          <span style={{ color: "#ebad04" }}>o cliente que sumiu</span>
         </h2>
         <p
           className="text-center text-sm mb-5"

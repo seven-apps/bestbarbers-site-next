@@ -115,7 +115,7 @@ export default function CadeiraCheiaPage() {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs font-bold uppercase tracking-wide mb-6"
                 style={{ background: "rgba(235,173,4,0.1)", borderColor: "rgba(235,173,4,0.35)", color: AMBER }}
               >
-                Guia grátis · Método Cadeira Cheia
+                Guia grátis · 6 passos
               </span>
 
               <h1
@@ -127,7 +127,7 @@ export default function CadeiraCheiaPage() {
               </h1>
 
               <p className="text-white/70 text-base md:text-lg leading-relaxed mb-8 max-w-xl mx-auto lg:mx-0">
-                O guia grátis <strong className="text-white">Cadeira Cheia</strong> traz o passo a passo pra encher
+                O guia grátis <strong className="text-white">Como trazer de volta o cliente que sumiu</strong> traz o passo a passo pra encher
                 a cadeira de novo — chamando de volta, com um clique seu, quem já foi seu freguês.
               </p>
 
@@ -329,7 +329,7 @@ export default function CadeiraCheiaPage() {
       <FooterSimple />
       <div className="bg-[#0a0a0a] pb-10 px-4">
         <p className="text-white/35 text-[11px] leading-relaxed text-center max-w-2xl mx-auto">
-          Ao enviar seus dados, você autoriza a BestBarbers a entrar em contato sobre o guia Cadeira Cheia e suas
+          Ao enviar seus dados, você autoriza a BestBarbers a entrar em contato sobre o guia Como trazer de volta o cliente que sumiu e suas
           soluções, conforme a Lei Geral de Proteção de Dados (LGPD). Seus dados não são compartilhados com
           terceiros e você pode pedir a remoção a qualquer momento.
         </p>

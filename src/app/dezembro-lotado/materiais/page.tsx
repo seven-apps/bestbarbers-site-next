@@ -14,7 +14,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Dezembro Lotado — materiais da palestra | BestBarbers",
   description:
-    "Tudo que o André citou no palco do Projeto Dezembro Lotado: guia Cadeira Cheia, calculadora de preço do clube, guia Assinatura do Zero, podcast, canal e as 25 vagas.",
+    "Tudo que o André citou no palco do Projeto Dezembro Lotado: guia para trazer de volta o cliente que sumiu, calculadora de preço do clube, guia para montar a assinatura do zero, podcast, canal e as 25 vagas.",
   robots: { index: false, follow: false },
   alternates: { canonical: "/dezembro-lotado/materiais" },
 };
@@ -36,7 +36,7 @@ type Item = {
 const ITENS: Item[] = [
   {
     estrategia: "Estratégia 1 · reativando clientes da base",
-    titulo: "Guia Cadeira Cheia",
+    titulo: "Guia Como trazer de volta o cliente que sumiu",
     descricao: "As 6 mensagens prontas pra trazer de volta quem sumiu, na ordem certa: reconhecimento, convite e rotina.",
     href: interno("/cadeira-cheia", "cadeira-cheia"),
     cta: "Baixar o guia grátis",
@@ -50,7 +50,7 @@ const ITENS: Item[] = [
   },
   {
     estrategia: "Pra montar o clube do zero ou consertar o que já tem",
-    titulo: "Guia Assinatura do Zero",
+    titulo: "Guia Como montar a assinatura da sua barbearia do zero",
     descricao: "Preço com conta, a conversa com a equipe, os 12 erros que derrubam o clube e a cobrança que entra sozinha.",
     href: interno("/do-zero-a-assinatura", "assinatura-do-zero"),
     cta: "Baixar o guia grátis",

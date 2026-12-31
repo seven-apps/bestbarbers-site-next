@@ -18,9 +18,9 @@ const montserrat = Montserrat({
 // Mesmo padrão da /cadeira-cheia.
 export const metadata: Metadata = {
   title:
-    "Assinatura do Zero — o guia grátis pra montar o clube da sua barbearia na ordem certa | BestBarbers",
+    "Como montar a assinatura da sua barbearia do zero — guia grátis, na ordem certa | BestBarbers",
   description:
-    "Baixe o guia gratuito Assinatura do Zero: 8 capítulos, 20 minutos de leitura. Como desenhar o plano, quanto cobrar, o que dizer pra equipe, os 12 erros que derrubam o clube e o que esperar do mês 1 ao mês 12.",
+    "Baixe o guia gratuito Como montar a assinatura da sua barbearia do zero: 8 capítulos, 20 minutos de leitura. Como desenhar o plano, quanto cobrar, o que dizer pra equipe, os 12 erros que derrubam o clube e o que esperar do mês 1 ao mês 12.",
   robots: { index: false, follow: false },
   alternates: { canonical: "/do-zero-a-assinatura" },
 };

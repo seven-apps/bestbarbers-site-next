@@ -409,17 +409,17 @@ export default function SubirPrecoAssinaturaPage() {
               <span style={{ color: AMBER }}>não é pra todo mundo</span>
             </h2>
             <p className="text-white/70 text-base md:text-lg leading-relaxed mb-5">
-              Ele começa onde o{" "}
+              Ele começa onde o guia{" "}
               <Link href="/do-zero-a-assinatura" className="text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">
-                Assinatura do Zero
+                Como montar a assinatura da sua barbearia do zero
               </Link>{" "}
               termina: no clube que já roda há meses e lotou. Se a sua barbearia ainda não tem clube, comece
               por lá — é o guia que ensina a montar.
             </p>
             <p className="text-white/70 text-base md:text-lg leading-relaxed">
-              E se o que você quer é encher o clube com cliente novo sem gastar com anúncio, o caminho é o{" "}
+              E se o que você quer é encher o clube com cliente novo sem gastar com anúncio, o caminho é o guia{" "}
               <Link href="/assinante-por-indicacao" className="text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">
-                Assinante por Indicação
+                Como fazer seus clientes indicarem novos assinantes
               </Link>
               . Este aqui é pra quem já tem a base e precisa reajustar sem perdê-la.
             </p>

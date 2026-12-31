@@ -18,9 +18,9 @@ const montserrat = Montserrat({
 // Mesmo padrão da /cadeira-cheia, da /do-zero-a-assinatura e da /assinante-por-indicacao.
 export const metadata: Metadata = {
   title:
-    "Como pagar a comissão do barbeiro na assinatura — guia grátis pra quem tem clube e equipe | BestBarbers",
+    "Como calcular a comissão do barbeiro na assinatura — guia grátis pra quem tem clube e equipe | BestBarbers",
   description:
-    "Baixe o guia gratuito Como pagar a comissão do barbeiro na assinatura: a conta do barbeiro por mês, o pote da equipe, as fichas de cada serviço, o fechamento do mês com prova real e o roteiro da reunião com a equipe. 8 capítulos, com ficha pra preencher.",
+    "Baixe o guia gratuito Como calcular a comissão do barbeiro na assinatura: a conta do barbeiro por mês, o pote da equipe, as fichas de cada serviço, o fechamento do mês com prova real e o roteiro da reunião com a equipe. 8 capítulos, com ficha pra preencher.",
   robots: { index: false, follow: false },
   alternates: { canonical: "/comissao-barbeiro-assinatura" },
 };

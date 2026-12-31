@@ -64,15 +64,15 @@ export interface Isca {
 
 export const ISCAS: Record<IscaId, Isca> = {
   "cadeira-cheia": {
-    titulo: "Cadeira Cheia",
-    palavraDestaque: "Cadeira Cheia",
+    titulo: "Como trazer de volta o cliente que sumiu",
+    palavraDestaque: "o cliente que sumiu",
     pdf: "/guia-cadeira-cheia.pdf",
     subtitulo:
       "Comece por “enxergar quem sumiu”: é o passo de resultado mais rápido.",
     consultor:
       "Quer ver como o app te mostra quem sumiu e chama todo mundo de volta com 1 clique — grátis e sem limite? Um consultor da BestBarbers te mostra numa conversa rápida de 15 min.",
     whatsapp:
-      "Olá!%20Baixei%20o%20guia%20Cadeira%20Cheia%20e%20quero%20ver%20como%20o%20app%20me%20mostra%20quem%20sumiu.",
+      "Olá!%20Baixei%20o%20guia%20Como%20trazer%20de%20volta%20o%20cliente%20que%20sumiu%20e%20quero%20ver%20como%20o%20app%20me%20mostra%20quem%20sumiu.",
     pixelId: "Guia Cadeira Cheia",
   },
   /*
@@ -83,15 +83,15 @@ export const ISCAS: Record<IscaId, Isca> = {
    * André (30 páginas, a "ficha de seis linhas"). Nada da promessa antiga volta aqui.
    */
   "do-zero-a-assinatura": {
-    titulo: "Assinatura do Zero",
-    palavraDestaque: "do Zero",
+    titulo: "Como montar a assinatura da sua barbearia do zero",
+    palavraDestaque: "da sua barbearia do zero",
     pdf: "/guia-do-zero-a-assinatura.pdf",
     subtitulo:
       "Leia na ordem — a ordem é o método. Se for abrir por um só, abra o “Capítulo 7”: são os 12 erros que derrubam o clube.",
     consultor:
       "Quer ver o clube da sua barbearia montado com os números do seu Capítulo 4 — o preço, os dias de utilização de cada plano e a cobrança? Um consultor da BestBarbers faz a conta com você numa conversa rápida de 15 min.",
     whatsapp:
-      "Olá!%20Baixei%20o%20guia%20Assinatura%20do%20Zero%20e%20quero%20ver%20como%20o%20app%20cobra%20a%20mensalidade%20e%20fecha%20a%20comissão%20do%20clube.",
+      "Olá!%20Baixei%20o%20guia%20Como%20montar%20a%20assinatura%20da%20sua%20barbearia%20do%20zero%20e%20quero%20ver%20como%20o%20app%20cobra%20a%20mensalidade%20e%20fecha%20a%20comissão%20do%20clube.",
     pixelId: "Guia Assinatura do Zero",
   },
   /*
@@ -104,15 +104,15 @@ export const ISCAS: Record<IscaId, Isca> = {
    * duplicado ("Guia Assinante por Indicação PDF PDF") no Events Manager.
    */
   "assinante-por-indicacao": {
-    titulo: "Assinante por Indicação",
-    palavraDestaque: "por Indicação",
+    titulo: "Como fazer seus clientes indicarem novos assinantes",
+    palavraDestaque: "indicarem novos assinantes",
     pdf: "/guia-assinante-por-indicacao.pdf",
     subtitulo:
       "Comece pelo “Passo 1 — O Pedido na Cadeira”: é ele que põe o método na rua ainda esta semana.",
     consultor:
       "Quer ver a conta do convite com os números da sua barbearia — e a cortesia cadastrada com a comissão de cada barbeiro? Um consultor da BestBarbers monta isso com você numa conversa rápida de 15 min.",
     whatsapp:
-      "Olá!%20Baixei%20o%20guia%20Assinante%20por%20Indicação%20e%20quero%20ver%20como%20o%20app%20registra%20o%20convidado%20e%20fecha%20a%20comissão%20do%20barbeiro.",
+      "Olá!%20Baixei%20o%20guia%20Como%20fazer%20seus%20clientes%20indicarem%20novos%20assinantes%20e%20quero%20ver%20como%20o%20app%20registra%20o%20convidado%20e%20fecha%20a%20comissão%20do%20barbeiro.",
     pixelId: "Guia Assinante por Indicação",
   },
   /*
@@ -142,7 +142,7 @@ export const ISCAS: Record<IscaId, Isca> = {
    * `vender-mais-pro-mesmo-cliente` (30 páginas). LPs: /rodar-sem-voce e /vender-mais-pro-mesmo-cliente.
    */
   "barbearia-rodar-sem-voce": {
-    titulo: "Passo a passo pra sua barbearia rodar sem você",
+    titulo: "Como fazer sua barbearia rodar sem você",
     palavraDestaque: "rodar sem você",
     pdf: "/guia-barbearia-rodar-sem-voce.pdf",
     subtitulo:
@@ -150,19 +150,19 @@ export const ISCAS: Record<IscaId, Isca> = {
     consultor:
       "Quer ver como o BestBarbers organiza a comissão por profissional e o relatório de atendimentos que sustenta a reunião trimestral? Um consultor te mostra numa conversa rápida de 15 min, sem compromisso.",
     whatsapp:
-      "Olá!%20Baixei%20o%20guia%20Rodar%20Sem%20Você%20e%20quero%20ver%20como%20o%20app%20organiza%20a%20comissão%20por%20profissional%20e%20o%20relatório%20de%20atendimentos.",
+      "Olá!%20Baixei%20o%20guia%20Como%20fazer%20sua%20barbearia%20rodar%20sem%20você%20e%20quero%20ver%20como%20o%20app%20organiza%20a%20comissão%20por%20profissional%20e%20o%20relatório%20de%20atendimentos.",
     pixelId: "Guia Rodar Sem Você",
   },
   "vender-mais-pro-mesmo-cliente": {
-    titulo: "Como vender mais pro mesmo cliente na sua barbearia",
-    palavraDestaque: "pro mesmo cliente",
+    titulo: "Como vender mais serviços e produtos",
+    palavraDestaque: "serviços e produtos",
     pdf: "/guia-vender-mais-pro-mesmo-cliente.pdf",
     subtitulo:
       "Comece pelo Capítulo 1: a conta de atendidos por vendidos, por barbeiro, mostra onde está o dinheiro parado.",
     consultor:
       "Quer ver como o BestBarbers organiza a comissão por profissional e o relatório de atendimentos que alimenta essa conta? Um consultor te mostra numa conversa rápida de 15 min, sem compromisso.",
     whatsapp:
-      "Olá!%20Baixei%20o%20guia%20Vender%20Mais%20pro%20Mesmo%20Cliente%20e%20quero%20ver%20como%20o%20app%20mostra%20os%20atendimentos%20e%20a%20comissão%20por%20profissional.",
+      "Olá!%20Baixei%20o%20guia%20Como%20vender%20mais%20serviços%20e%20produtos%20e%20quero%20ver%20como%20o%20app%20mostra%20os%20atendimentos%20e%20a%20comissão%20por%20profissional.",
     pixelId: "Guia Vender Mais pro Mesmo Cliente",
   },
   /*
@@ -170,7 +170,7 @@ export const ISCAS: Record<IscaId, Isca> = {
    * `comissao-barbeiro-assinatura` (22 páginas, 8 capítulos). LP: /comissao-barbeiro-assinatura.
    */
   "comissao-barbeiro-assinatura": {
-    titulo: "Como pagar a comissão do barbeiro na assinatura",
+    titulo: "Como calcular a comissão do barbeiro na assinatura",
     palavraDestaque: "a comissão do barbeiro",
     pdf: "/guia-comissao-barbeiro-assinatura.pdf",
     subtitulo:
@@ -178,7 +178,7 @@ export const ISCAS: Record<IscaId, Isca> = {
     consultor:
       "Quer ver onde ficam o percentual do pote e a pontuação de cada serviço no plano de assinatura, e como o rateio sai no fechamento? Um consultor te mostra numa conversa rápida de 15 min, sem compromisso.",
     whatsapp:
-      "Olá!%20Baixei%20o%20guia%20Comissão%20do%20Barbeiro%20na%20Assinatura%20e%20quero%20ver%20como%20o%20app%20divide%20o%20pote%20da%20equipe%20no%20fechamento.",
+      "Olá!%20Baixei%20o%20guia%20Como%20calcular%20a%20comissão%20do%20barbeiro%20na%20assinatura%20e%20quero%20ver%20como%20o%20app%20divide%20o%20pote%20da%20equipe%20no%20fechamento.",
     pixelId: "Guia Comissão do Barbeiro na Assinatura",
   },
 };

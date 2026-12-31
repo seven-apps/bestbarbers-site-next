@@ -17,7 +17,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-// LP de captura fria do guia "Assinante por Indicação". Molde: /do-zero-a-assinatura —
+// LP de captura fria do guia "Como fazer seus clientes indicarem novos assinantes". Molde: /do-zero-a-assinatura —
 // mesma estrutura de seções, mesma moldura visual, strings e ícones trocados. A página
 // molde converte 28,6% de visita em lead: ela é o gabarito, não um ponto de partida.
 //
@@ -178,8 +178,8 @@ export default function AssinantePorIndicacaoPage() {
               </h1>
 
               <p className="text-white/70 text-base md:text-lg leading-relaxed mb-8 max-w-xl mx-auto lg:mx-0">
-                O guia grátis <strong className="text-white">Assinante por Indicação</strong> traz o passo a
-                passo pra transformar a cadeira em canal de cliente novo — sem gastar com anúncio.
+                O guia grátis <strong className="text-white">Como fazer seus clientes indicarem novos assinantes</strong> traz
+                o passo a passo pra transformar a cadeira em canal de cliente novo — sem gastar com anúncio.
               </p>
 
               {/* prova rápida inline */}

@@ -135,7 +135,7 @@ export function GuiaForm() {
             color: "#1e1e1e",
           }}
         >
-          Baixe o guia Passo a passo pra sua barbearia{" "}
+          Baixe o guia Como fazer sua barbearia{" "}
           <span style={{ color: "#ebad04" }}>rodar sem você</span>
         </h2>
         <p

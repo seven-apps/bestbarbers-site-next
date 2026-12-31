@@ -20,7 +20,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-// LP de captura fria do guia "Como vender mais pro mesmo cliente na sua barbearia" (#17).
+// LP de captura fria do guia "Como vender mais serviços e produtos" (#17).
 // Molde: /subir-preco-assinatura (mesma estrutura de seções, mesma moldura, strings e ícones trocados).
 //
 // FONTE DA COPY (20/Out/2026):
@@ -191,7 +191,7 @@ export default function VenderMaisMesmoClientePage() {
 
               <p className="text-white/70 text-base md:text-lg leading-relaxed mb-8 max-w-xl mx-auto lg:mx-0">
                 Guia gratuito:{" "}
-                <strong className="text-white">Como vender mais pro mesmo cliente na sua barbearia</strong>.
+                <strong className="text-white">Como vender mais serviços e produtos</strong>.
                 A métrica que ninguém mede, a ordem certa de lançar extra, o preço pelo custo real e o quadro por
                 barbeiro — 12 capítulos, sem cliente novo e sem anúncio.
               </p>
@@ -377,14 +377,14 @@ export default function VenderMaisMesmoClientePage() {
             <p className="text-white/70 text-base md:text-lg leading-relaxed mb-5">
               Ele é pra quem já tem cliente e agenda rodando — o método é sobre quem já senta na cadeira. Se a sua
               agenda está vazia, o problema é outro, e este guia não resolve. Se você quer faturar mais com a mesma
-              base pelo clube, o{" "}
+              base pelo clube, o guia{" "}
               <Link href="/do-zero-a-assinatura" className="text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">
-                Assinatura do Zero
+                Como montar a assinatura da sua barbearia do zero
               </Link>{" "}
               é o outro caminho.
             </p>
             <p className="text-white/70 text-base md:text-lg leading-relaxed">
-              E se o seu clube já lotou e o preço está parado, o próximo passo é o{" "}
+              E se o seu clube já lotou e o preço está parado, o próximo passo é o guia{" "}
               <Link href="/subir-preco-assinatura" className="text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">
                 Como subir o preço da assinatura sem perder assinante
               </Link>
@@ -427,7 +427,7 @@ export default function VenderMaisMesmoClientePage() {
       <FooterSimple />
       <div className="bg-[#0a0a0a] pb-10 px-4">
         <p className="text-white/35 text-[11px] leading-relaxed text-center max-w-2xl mx-auto">
-          Ao enviar seus dados, você autoriza a BestBarbers a entrar em contato sobre o guia Como vender mais pro mesmo cliente na sua barbearia e suas soluções, conforme a Lei Geral de Proteção de Dados (LGPD).
+          Ao enviar seus dados, você autoriza a BestBarbers a entrar em contato sobre o guia Como vender mais serviços e produtos e suas soluções, conforme a Lei Geral de Proteção de Dados (LGPD).
           Seus dados não são compartilhados com terceiros e você pode pedir a remoção a qualquer momento.
         </p>
       </div>

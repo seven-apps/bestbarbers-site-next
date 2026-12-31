@@ -134,7 +134,8 @@ export function GuiaForm() {
             color: "#1e1e1e",
           }}
         >
-          Baixe o guia Assinatura <span style={{ color: "#ebad04" }}>do Zero</span>
+          Baixe o guia Como montar a assinatura{" "}
+          <span style={{ color: "#ebad04" }}>da sua barbearia do zero</span>
         </h2>
         <p
           className="text-center text-sm mb-5"

@@ -16,7 +16,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-// LP de captura fria do guia "Assinatura do Zero". Molde: /cadeira-cheia — mesma
+// LP de captura fria do guia "Como montar a assinatura da sua barbearia do zero". Molde: /cadeira-cheia — mesma
 // estrutura de seções, mesma moldura visual, strings trocadas.
 //
 // FONTE DA COPY (01/Set/2026): bestbarbers-ai/docs/operacional/ebook-assinatura-do-zero-guia.md
@@ -166,7 +166,7 @@ export default function DoZeroAAssinaturaPage() {
               </h1>
 
               <p className="text-white/70 text-base md:text-lg leading-relaxed mb-8 max-w-xl mx-auto lg:mx-0">
-                <strong className="text-white">Assinatura do Zero</strong> é um guia rápido, de graça —
+                O guia grátis <strong className="text-white">Como montar a assinatura da sua barbearia do zero</strong> tem
                 20 minutos de leitura: como desenhar o plano, quanto cobrar, o que dizer pra equipe antes de
                 anunciar, como vender na cadeira, os 12 erros que derrubam o clube e o que esperar do mês 1
                 ao mês 12. Fecha com um <strong className="text-white">checklist de 13 caixas</strong>.
@@ -396,7 +396,7 @@ export default function DoZeroAAssinaturaPage() {
       <FooterSimple />
       <div className="bg-[#0a0a0a] pb-10 px-4">
         <p className="text-white/35 text-[11px] leading-relaxed text-center max-w-2xl mx-auto">
-          Ao enviar seus dados, você autoriza a BestBarbers a entrar em contato sobre o guia Assinatura do Zero
+          Ao enviar seus dados, você autoriza a BestBarbers a entrar em contato sobre o guia Como montar a assinatura da sua barbearia do zero
           e suas soluções, conforme a Lei Geral de Proteção de Dados (LGPD). Seus dados não são compartilhados
           com terceiros e você pode pedir a remoção a qualquer momento.
         </p>

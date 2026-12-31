@@ -136,7 +136,7 @@ export function GuiaForm() {
           }}
         >
           Baixe o guia Como vender mais{" "}
-          <span style={{ color: "#ebad04" }}>pro mesmo cliente</span>
+          <span style={{ color: "#ebad04" }}>serviços e produtos</span>
         </h2>
         <p
           className="text-center text-sm mb-5"

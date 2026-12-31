@@ -18,9 +18,9 @@ const montserrat = Montserrat({
 // Mesmo padrão da /cadeira-cheia e da /do-zero-a-assinatura.
 export const metadata: Metadata = {
   title:
-    "Assinante por Indicação — o guia grátis pra sua equipe trazer cliente novo que assina | BestBarbers",
+    "Como fazer seus clientes indicarem novos assinantes — guia grátis pra sua equipe trazer cliente novo | BestBarbers",
   description:
-    "Baixe o guia gratuito Assinante por Indicação: 6 passos, as mensagens prontas, a conta do convite e o checklist. Como transformar a cadeira dos seus barbeiros em canal de cliente novo — sem pagar anúncio.",
+    "Baixe o guia gratuito Como fazer seus clientes indicarem novos assinantes: 6 passos, as mensagens prontas, a conta do convite e o checklist. Como transformar a cadeira dos seus barbeiros em canal de cliente novo — sem pagar anúncio.",
   robots: { index: false, follow: false },
   alternates: { canonical: "/assinante-por-indicacao" },
 };

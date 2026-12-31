@@ -18,9 +18,9 @@ const montserrat = Montserrat({
 // Mesmo padrão da /cadeira-cheia, da /do-zero-a-assinatura e da /assinante-por-indicacao.
 export const metadata: Metadata = {
   title:
-    "Passo a passo pra sua barbearia rodar sem você — guia grátis pra quem tem equipe | BestBarbers",
+    "Como fazer sua barbearia rodar sem você — guia grátis pra quem tem equipe | BestBarbers",
   description:
-    "Baixe o guia gratuito Passo a passo pra sua barbearia rodar sem você: o perfil que filtra antes da vaga, a contratação em 4 etapas, os 30 dias de POP, meta e bônus, a reunião trimestral e a saída sem drama. 12 capítulos, com ficha pra preencher.",
+    "Baixe o guia gratuito Como fazer sua barbearia rodar sem você: o perfil que filtra antes da vaga, a contratação em 4 etapas, os 30 dias de POP, meta e bônus, a reunião trimestral e a saída sem drama. 12 capítulos, com ficha pra preencher.",
   robots: { index: false, follow: false },
   alternates: { canonical: "/rodar-sem-voce" },
 };

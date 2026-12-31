@@ -131,7 +131,8 @@ export function GuiaForm() {
             color: "#1e1e1e",
           }}
         >
-          Baixe o guia Assinante <span style={{ color: "#ebad04" }}>por Indicação</span>
+          Baixe o guia Como fazer seus clientes{" "}
+          <span style={{ color: "#ebad04" }}>indicarem novos assinantes</span>
         </h2>
         <p
           className="text-center text-sm mb-5"

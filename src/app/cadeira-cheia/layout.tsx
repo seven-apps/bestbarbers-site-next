@@ -16,9 +16,9 @@ const montserrat = Montserrat({
 // LP de captura (tráfego pago) — noindex pra não competir com as páginas de SEO
 // nem ser indexada como conteúdo orgânico.
 export const metadata: Metadata = {
-  title: "Cadeira Cheia — o guia grátis pra trazer de volta o cliente que sumiu | BestBarbers",
+  title: "Como trazer de volta o cliente que sumiu — guia grátis com as mensagens prontas | BestBarbers",
   description:
-    "Baixe o guia gratuito Cadeira Cheia: o passo a passo pra identificar quem parou de aparecer na sua cadeira e trazer de volta — sem anúncio, indicação ou desconto.",
+    "Baixe o guia gratuito Como trazer de volta o cliente que sumiu: o passo a passo pra identificar quem parou de aparecer na sua cadeira e chamar de novo — sem anúncio, indicação ou desconto.",
   robots: { index: false, follow: false },
   alternates: { canonical: "/cadeira-cheia" },
 };

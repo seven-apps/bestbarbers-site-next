@@ -19,7 +19,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-// LP de captura fria do guia "Como pagar a comissão do barbeiro na assinatura" (#20).
+// LP de captura fria do guia "Como calcular a comissão do barbeiro na assinatura" (#20).
 // Molde: /rodar-sem-voce (mesma estrutura de seções, mesma moldura, strings e ícones trocados).
 //
 // FONTE DA COPY (20/Out/2026):
@@ -191,7 +191,7 @@ export default function ComissaoBarbeiroAssinaturaPage() {
 
               <p className="text-white/70 text-base md:text-lg leading-relaxed mb-8 max-w-xl mx-auto lg:mx-0">
                 Guia gratuito:{" "}
-                <strong className="text-white">Como pagar a comissão do barbeiro na assinatura</strong>.
+                <strong className="text-white">Como calcular a comissão do barbeiro na assinatura</strong>.
                 O pote da equipe, as fichas de cada serviço, o fechamento do mês com prova real e o roteiro da reunião
                 com a equipe — 8 capítulos, com ficha pra preencher.
               </p>
@@ -374,14 +374,14 @@ export default function ComissaoBarbeiroAssinaturaPage() {
             </h2>
             <p className="text-white/70 text-base md:text-lg leading-relaxed mb-5">
               Ele é pra quem tem clube de assinatura, ou está lançando, e equipe na cadeira — dois barbeiros ou mais.
-              Sem equipe, não há pote pra dividir. Se a sua barbearia ainda não tem clube, comece pelo{" "}
+              Sem equipe, não há pote pra dividir. Se a sua barbearia ainda não tem clube, comece pelo guia{" "}
               <Link href="/do-zero-a-assinatura" className="text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">
-                Assinatura do Zero
+                Como montar a assinatura da sua barbearia do zero
               </Link>
               : o capítulo da equipe tem a primeira versão desta conta.
             </p>
             <p className="text-white/70 text-base md:text-lg leading-relaxed">
-              E se o clube já está cheio e o preço ficou pra trás, o caminho é o{" "}
+              E se o clube já está cheio e o preço ficou pra trás, o caminho é o guia{" "}
               <Link href="/subir-preco-assinatura" className="text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">
                 Como subir o preço da assinatura
               </Link>
@@ -424,7 +424,7 @@ export default function ComissaoBarbeiroAssinaturaPage() {
       <FooterSimple />
       <div className="bg-[#0a0a0a] pb-10 px-4">
         <p className="text-white/35 text-[11px] leading-relaxed text-center max-w-2xl mx-auto">
-          Ao enviar seus dados, você autoriza a BestBarbers a entrar em contato sobre o guia Como pagar a comissão do barbeiro na assinatura e suas soluções, conforme a Lei Geral de Proteção de Dados (LGPD).
+          Ao enviar seus dados, você autoriza a BestBarbers a entrar em contato sobre o guia Como calcular a comissão do barbeiro na assinatura e suas soluções, conforme a Lei Geral de Proteção de Dados (LGPD).
           Seus dados não são compartilhados com terceiros e você pode pedir a remoção a qualquer momento.
         </p>
       </div>
