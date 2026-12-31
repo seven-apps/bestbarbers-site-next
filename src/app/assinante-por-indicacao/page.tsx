@@ -403,9 +403,9 @@ export default function AssinantePorIndicacaoPage() {
       <FooterSimple />
       <div className="bg-[#0a0a0a] pb-10 px-4">
         <p className="text-white/35 text-[11px] leading-relaxed text-center max-w-2xl mx-auto">
-          Ao enviar seus dados, você autoriza a BestBarbers a entrar em contato sobre o guia Assinante por
-          Indicação e suas soluções, conforme a Lei Geral de Proteção de Dados (LGPD). Seus dados não são
-          compartilhados com terceiros e você pode pedir a remoção a qualquer momento.
+          Ao enviar seus dados, você autoriza a BestBarbers a entrar em contato sobre o guia Como fazer
+          seus clientes indicarem novos assinantes e suas soluções, conforme a Lei Geral de Proteção de Dados
+          (LGPD). Seus dados não são compartilhados com terceiros e você pode pedir a remoção a qualquer momento.
         </p>
       </div>
 
